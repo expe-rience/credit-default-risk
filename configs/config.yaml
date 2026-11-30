@@ -1,0 +1,45 @@
+# Single source of truth for the training pipeline.
+# Anything that changes model behaviour lives here, not in code.
+random_state: 101
+
+data:
+  path: data/raw/credit-card-default.csv
+  # Same source the exploratory notebook uses (UCI "Default of Credit Card Clients", Taiwan 2005).
+  url: "https://drive.google.com/uc?id=1qobd8ZdTaKHhYOoQjzhgsgh4VTmcKmR9"
+  target: defaulted
+  id_column: ID
+  test_size: 0.30
+
+features:
+  categorical: [SEX, EDUCATION, MARRIAGE]
+  # Columns excluded from the model. SEX is a protected attribute in most credit
+  # jurisdictions: it is kept here only for parity with the notebook. Review with
+  # Risk/Compliance and add it to this list before any real lending use.
+  drop: []
+  # Columns used for fairness / slice reporting.
+  slice_columns: [SEX, EDUCATION, MARRIAGE]
+
+model:
+  n_estimators: 200
+  n_jobs: -1
+
+tuning:
+  cv_folds: 3
+  scoring: roc_auc
+  ccp_alpha_grid: [0.0, 0.000001, 0.00001, 0.0001, 0.001, 0.01]
+
+# Decision threshold is chosen on out-of-fold TRAIN predictions (never on the test set).
+threshold:
+  strategy: fbeta        # fbeta | fixed
+  beta: 2.0              # beta > 1 favours recall (missing a defaulter costs more than a false alarm)
+  fixed: 0.5
+
+# Training fails (non-zero exit) if the champion misses these on the held-out test set.
+quality_gates:
+  min_roc_auc: 0.75
+  min_pr_auc: 0.50
+
+artifacts:
+  model_path: models/model.joblib
+  metadata_path: models/model_metadata.json
+  reports_dir: reports

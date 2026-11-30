@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data is never committed (see docs/DATA.md)
+data/raw/*
+data/synthetic/
+data/processed/
+!data/raw/.gitkeep
+
+# Model artifacts: version them in a registry / release assets, not in git
+models/*
+!models/.gitkeep
+
+# Generated reports: regenerate with `make train`. Commit a release snapshot deliberately.
+reports/*
+!reports/.gitkeep
+
+# Secrets / local
+.env
+.DS_Store
+.idea/
+.vscode/
