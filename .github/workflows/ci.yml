@@ -30,6 +30,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build image (model dir is empty in CI; the API returns 503 on /ready until a model is present)
         run: docker build -t credit-default-risk:ci .
